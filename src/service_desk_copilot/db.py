@@ -1,6 +1,6 @@
 """SQLite store for tickets. One table; ids are SQLite rowids so create_ticket can add more.
 
-Build the DB: uv run python -m agent_from_scratch.db
+Build the DB: uv run python -m service_desk_copilot.db
 """
 
 import csv
@@ -42,7 +42,7 @@ def load_tickets(conn: sqlite3.Connection, csv_path: str) -> int:
 
 
 if __name__ == "__main__":
-    from agent_from_scratch.config import Settings
+    from service_desk_copilot.config import Settings
 
     n = load_tickets(connect(Settings().db_path), "data/tickets.csv")
     print(f"inserted {n} tickets")

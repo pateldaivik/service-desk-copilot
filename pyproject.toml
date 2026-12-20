@@ -1,5 +1,5 @@
 [project]
-name = "agent-from-scratch"
+name = "service-desk-copilot"
 version = "0.1.0"
 description = "A tool-using support-ticket agent, built without a framework"
 readme = "README.md"
@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.scripts]
-agent-from-scratch = "agent_from_scratch:main"
+service-desk-copilot = "service_desk_copilot:main"
 
 [build-system]
 requires = ["uv_build>=0.11.29,<0.12.0"]

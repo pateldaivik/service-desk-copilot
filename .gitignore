@@ -13,3 +13,7 @@ wheels/
 data/*.db
 *.sqlite
 traces/
+
+# GitLab handbook (fetched by scripts/fetch_handbook.sh)
+data/handbook/
+data/.handbook-repo/

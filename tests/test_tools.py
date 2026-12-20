@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from agent_from_scratch.tools import (
+from service_desk_copilot.tools import (
     SNIPPET,
     CreateTicketArgs,
     GetTicketArgs,
@@ -56,7 +56,7 @@ def test_get_ticket_returns_full_row(seeded):
 
 
 def test_get_ticket_missing_returns_error_not_exception(seeded):
-    assert get_ticket(seeded, GetTicketArgs(ticket_id=999)) == {"error": "ticket 999 not found"}
+    assert get_ticket(seeded, GetTicketArgs(ticket_id=999)) == {"found": False, "ticket_id": 999}
 
 
 def test_get_ticket_rejects_non_positive_id():

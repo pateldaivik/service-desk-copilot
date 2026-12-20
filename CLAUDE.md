@@ -1,23 +1,37 @@
-# Working with me: learning mode
-I'm preparing for AI engineer interviews. Go fast, but I must understand every line.
+# Service Desk Copilot
 
-## Starting a task
-- Brief me first in at most 6 bullets: what we're building, why, and the slices in order.
-- Wait for me to say "go".
+A support-ticket agent built without a framework: an LLM calls tools
+(`search_tickets`, `get_ticket`, `create_ticket`, `kb_lookup`) in a loop until it can answer.
 
-## Building
-- One slice at a time: at most ~25 lines, one function or one change.
-- After each slice, 3 bullets: what it does, how to run it, the output to expect.
-- Then give me one small change (1-5 lines) to make myself, and wait.
-- When I paste my change or an error, review it in at most 3 bullets and point to the line. Don't rewrite everything.
+## Stack
+- Python 3.12, managed with uv
+- OpenAI API (key in `.env`, see `.env.example`), httpx
+- Pydantic + pydantic-settings for tool args and config
+- SQLite for the ticket store
+- pytest, ruff, pre-commit; GitHub Actions CI (`.github/workflows/ci.yml`)
 
-## Explaining
-- Short. Bullets, not paragraphs. Under 80 words unless I say "go deeper".
-- A concept is a card: one-line definition, an everyday analogy, a tiny example, one line I could say in an interview.
-- Whenever you need to explain any feature, system, or codebase change, ALWAYS generate a standalone interactive HTML animation.
-
-## Finishing
-- Ask me 3 interview questions about the work, one at a time.
+## Folder map
+- `src/service_desk_copilot/`
+  - `agent.py`: the loop (call model, run tools, append results, repeat), with timeout, circuit breaker and JSONL trace
+  - `tools.py`: the tools; each takes a Pydantic args model and returns JSON data
+  - `registry.py`: tool name -> (args model, function); schemas and dispatch come from it
+  - `db.py`: SQLite ticket store; `python -m service_desk_copilot.db` builds `data/tickets.db`
+  - `config.py`: settings from env / `.env`
+  - `__init__.py`: CLI entry point (`main`)
+- `tests/`: unit tests and scenarios; `fakes.py` holds a fake model client
+- `scripts/make_seed.py`: builds `data/tickets.csv` (200 tickets, 10 about VPN on purpose)
+- `scripts/fetch_handbook.sh`: copies GitLab handbook folders into `data/handbook/` (gitignored)
+- `data/`: `tickets.csv`, `tickets.db`, `handbook/`
+- `traces/`: JSONL traces of agent runs
 
 ## Commands
-uv run pytest · uv run ruff check . · uv run ruff format .
+```
+uv sync                                            # install
+uv run python -m service_desk_copilot.db           # build data/tickets.db
+uv run service-desk-copilot "find tickets about VPN"
+bash scripts/fetch_handbook.sh                     # fetch handbook pages
+uv run pytest                                      # tests (live API tests skipped)
+uv run pytest -m live                              # tests that call the real OpenAI API
+uv run ruff check .
+uv run ruff format .
+```

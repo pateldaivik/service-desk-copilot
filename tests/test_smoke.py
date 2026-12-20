@@ -1,4 +1,4 @@
-from agent_from_scratch.config import Settings
+from service_desk_copilot.config import Settings
 
 
 def test_settings_defaults():
