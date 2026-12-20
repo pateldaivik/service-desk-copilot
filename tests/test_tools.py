@@ -1,7 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
-from agent_from_scratch.tools import (
+from service_desk_copilot.tools import (
     SNIPPET,
     CreateTicketArgs,
     GetTicketArgs,

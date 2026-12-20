@@ -1,6 +1,6 @@
 import pytest
 
-from agent_from_scratch.db import connect, load_tickets
+from service_desk_copilot.db import connect, load_tickets
 
 SEED = "data/tickets.csv"
 

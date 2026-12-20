@@ -4,8 +4,8 @@ from types import SimpleNamespace as NS
 
 from fakes import FakeClient, answer, call
 
-from agent_from_scratch.agent import run_agent
-from agent_from_scratch.registry import TOOLS
+from service_desk_copilot.agent import run_agent
+from service_desk_copilot.registry import TOOLS
 
 
 def test_one_tool_call_then_final_answer(seeded, settings):

@@ -1,6 +1,6 @@
 """A support-ticket agent: an LLM that calls tools in a loop until it can answer.
 
-uv run agent-from-scratch "find tickets about VPN"
+uv run service-desk-copilot "find tickets about VPN"
 """
 
 import sys
@@ -9,9 +9,9 @@ import sys
 def main() -> None:
     from openai import OpenAI
 
-    from agent_from_scratch.agent import run_agent
-    from agent_from_scratch.config import Settings
-    from agent_from_scratch.db import connect, load_tickets
+    from service_desk_copilot.agent import run_agent
+    from service_desk_copilot.config import Settings
+    from service_desk_copilot.db import connect, load_tickets
 
     question = " ".join(sys.argv[1:]) or "find tickets about VPN"
     settings = Settings()

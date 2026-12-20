@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 from pydantic import BaseModel, ValidationError
 
-from agent_from_scratch import tools as T
+from service_desk_copilot import tools as T
 
 # name -> (args model, function taking (conn, args))
 TOOLS: dict[str, tuple[type[BaseModel], Callable[[sqlite3.Connection, BaseModel], object]]] = {

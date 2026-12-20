@@ -1,7 +1,7 @@
 import pytest
 
-from agent_from_scratch.config import Settings
-from agent_from_scratch.db import connect, load_tickets
+from service_desk_copilot.config import Settings
+from service_desk_copilot.db import connect, load_tickets
 
 
 @pytest.fixture

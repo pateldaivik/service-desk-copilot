@@ -11,8 +11,8 @@ from pathlib import Path
 
 import openai
 
-from agent_from_scratch.config import Settings
-from agent_from_scratch.registry import run_tool, tool_schemas
+from service_desk_copilot.config import Settings
+from service_desk_copilot.registry import run_tool, tool_schemas
 
 INSTRUCTIONS = """You are a support assistant for a ticket system.
 Use the tools to look things up; never invent ticket ids or details.

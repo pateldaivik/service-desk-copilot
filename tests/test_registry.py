@@ -1,6 +1,6 @@
 import json
 
-from agent_from_scratch.registry import TOOLS, run_tool, tool_schemas
+from service_desk_copilot.registry import TOOLS, run_tool, tool_schemas
 
 
 def test_schemas_cover_every_tool_with_description():

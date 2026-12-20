@@ -1,7 +1,7 @@
 """One-off: build data/tickets.csv from ticket-triage's train.csv (run from ticket-triage's venv).
 
 190 random tickets + 10 that mention VPN, so the "find tickets about VPN" demo has hits.
-cd ../ticket-triage && uv run python ../agent-from-scratch/scripts/make_seed.py
+cd ../ticket-triage && uv run python ../service-desk-copilot/scripts/make_seed.py
 """
 
 from pathlib import Path

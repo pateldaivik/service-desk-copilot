@@ -5,9 +5,9 @@ import time
 
 from fakes import FakeClient, answer, call, rate_limited, turn
 
-from agent_from_scratch import agent
-from agent_from_scratch.agent import MAX_REPEATS, run_agent
-from agent_from_scratch.registry import TOOLS
+from service_desk_copilot import agent
+from service_desk_copilot.agent import MAX_REPEATS, run_agent
+from service_desk_copilot.registry import TOOLS
 
 
 def swap_tool(monkeypatch, name, fn):
