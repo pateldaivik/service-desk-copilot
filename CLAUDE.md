@@ -16,6 +16,7 @@ A support-ticket agent built without a framework: an LLM calls tools
   - `tools.py`: the tools; each takes a Pydantic args model and returns JSON data
   - `registry.py`: tool name -> (args model, function); schemas and dispatch come from it
   - `db.py`: SQLite ticket store; `python -m service_desk_copilot.db` builds `data/tickets.db`
+  - `handbook.py`: loads handbook pages and splits them at headings into `Section`s (URL with #anchor, heading path, text)
   - `config.py`: settings from env / `.env`
   - `__init__.py`: CLI entry point (`main`)
 - `tests/`: unit tests and scenarios; `fakes.py` holds a fake model client
@@ -29,7 +30,8 @@ A support-ticket agent built without a framework: an LLM calls tools
 uv sync                                            # install
 uv run python -m service_desk_copilot.db           # build data/tickets.db
 uv run service-desk-copilot "find tickets about VPN"
-bash scripts/fetch_handbook.sh                     # fetch handbook pages
+bash scripts/fetch_handbook.sh                     # fetch handbook pages (IT=eta, Security, People)
+uv run python -m service_desk_copilot.handbook     # split into sections, print 3 samples
 uv run pytest                                      # tests (live API tests skipped)
 uv run pytest -m live                              # tests that call the real OpenAI API
 uv run ruff check .
