@@ -5,6 +5,7 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
     openai_api_key: str
     model: str = "gpt-5.4-nano"
+    embed_model: str = "text-embedding-3-small"  # must match the vectors stored in Postgres
     max_steps: int = 8  # hard stop for the agent loop
     tool_timeout_s: float = 2.0  # per tool call
     max_failures: int = 2  # tool errors in a row before we give up
