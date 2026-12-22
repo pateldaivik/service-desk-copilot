@@ -23,3 +23,10 @@ def test_token_limit_is_enforced(pg):
     create_schema(pg)
     with pytest.raises(psycopg.errors.CheckViolation):
         replace_chunks(pg, [chunk("too big", tokens=501)])
+
+
+def test_schema_has_cosine_hnsw_index(pg):
+    create_schema(pg)
+    create_schema(pg)  # idempotent
+    defs = [r[0] for r in pg.execute("SELECT indexdef FROM pg_indexes WHERE tablename='chunks'")]
+    assert any("hnsw" in d and "vector_cosine_ops" in d for d in defs)

@@ -1,6 +1,6 @@
 """Postgres + pgvector store for handbook chunks.
 
-The embedding column starts empty (NULL); the next step fills it.
+The embedding column starts empty (NULL); embed.py fills it. HNSW index for search.
 Needs: docker compose up -d
 Run:   uv run python -m service_desk_copilot.vector_store   (rebuilds the chunks table)
 """
@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS chunks (
     token_count  int     NOT NULL CHECK (token_count <= {MAX_TOKENS}),
     embedding    vector({EMBED_DIM})            -- NULL until embedded
 );
+-- HNSW: a layered graph of near neighbours, so search skips most rows (approximate).
+-- vector_cosine_ops serves ORDER BY embedding <=> ... only; other operators fall back to a scan.
+CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON chunks USING hnsw (embedding vector_cosine_ops);
 """
 
 
