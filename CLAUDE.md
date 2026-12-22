@@ -7,7 +7,7 @@ A support-ticket agent built without a framework: an LLM calls tools
 - Python 3.12, managed with uv
 - OpenAI API (key in `.env`, see `.env.example`), httpx
 - Pydantic + pydantic-settings for tool args and config
-- SQLite for the ticket store
+- SQLite for the ticket store; Postgres 17 + pgvector (docker compose, localhost:5433) for handbook chunks
 - pytest, ruff, pre-commit; GitHub Actions CI (`.github/workflows/ci.yml`)
 
 ## Folder map
@@ -17,6 +17,8 @@ A support-ticket agent built without a framework: an LLM calls tools
   - `registry.py`: tool name -> (args model, function); schemas and dispatch come from it
   - `db.py`: SQLite ticket store; `python -m service_desk_copilot.db` builds `data/tickets.db`
   - `handbook.py`: loads handbook pages and splits them at headings into `Section`s (URL with #anchor, heading path, text)
+  - `chunks.py`: cuts sections into chunks of at most 500 tokens (paragraphs, then lines, then a hard token cut) and packs small pieces back together
+  - `vector_store.py`: Postgres + pgvector `chunks` table (url, heading_path, text, token_count, embedding NULL until embedded)
   - `config.py`: settings from env / `.env`
   - `__init__.py`: CLI entry point (`main`)
 - `tests/`: unit tests and scenarios; `fakes.py` holds a fake model client
@@ -32,6 +34,9 @@ uv run python -m service_desk_copilot.db           # build data/tickets.db
 uv run service-desk-copilot "find tickets about VPN"
 bash scripts/fetch_handbook.sh                     # fetch handbook pages (IT=eta, Security, People)
 uv run python -m service_desk_copilot.handbook     # split into sections, print 3 samples
+uv run python -m service_desk_copilot.chunks       # chunk count + 3 biggest chunks
+docker compose up -d                               # Postgres + pgvector on localhost:5433
+uv run python -m service_desk_copilot.vector_store # rebuild the chunks table
 uv run pytest                                      # tests (live API tests skipped)
 uv run pytest -m live                              # tests that call the real OpenAI API
 uv run ruff check .
