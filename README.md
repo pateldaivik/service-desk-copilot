@@ -19,3 +19,21 @@ that mention VPN, added on purpose so the "find tickets about VPN" demo has hits
 uv run python -m service_desk_copilot.db          # build data/tickets.db
 uv run service-desk-copilot "find tickets about VPN"
 ```
+
+## Handbook search (`kb_lookup`)
+
+`kb_lookup` searches GitLab handbook pages (IT, Security, People) by meaning, not keywords.
+Each chunk is embedded with OpenAI `text-embedding-3-small` (1,536 numbers) and stored in
+Postgres with pgvector. A search embeds the question and runs one SQL query:
+`ORDER BY embedding <=> query LIMIT 5` (cosine distance, served by an HNSW index).
+
+```
+bash scripts/fetch_handbook.sh                     # copy handbook pages into data/handbook/
+docker compose up -d                               # Postgres + pgvector on localhost:5433
+uv run python -m service_desk_copilot.vector_store # load chunks (embedding NULL)
+uv run python -m service_desk_copilot.embed        # embed them: prints cost first (~$0.02)
+uv run service-desk-copilot "How do I set up 2FA?"
+uv run python scripts/compare_meanings.py "lost my phone" "2FA recovery codes" "phone bill"
+```
+
+Finance pages (expenses) aren't fetched, so the agent can't answer expense questions yet.
