@@ -80,18 +80,13 @@ def test_create_ticket_rejects_made_up_queue():
         CreateTicketArgs(**VPN_DOWN, queue="VPN Team")
 
 
-@pytest.mark.parametrize("topic", ["VPN", "vpn keeps dropping", "remote access"])
-def test_kb_lookup_finds_vpn_article(topic):
-    out = kb_lookup(KbLookupArgs(topic=topic))
-    assert [a["id"] for a in out["articles"]] == ["KB-1"]
-    assert set(out["articles"][0]) == {"id", "title", "steps"}  # keywords stay internal
+def test_kb_lookup_passes_question_and_top_k():
+    asked = []
+    out = kb_lookup(
+        lambda q, k: asked.append((q, k)) or [{"url": "u"}], KbLookupArgs(question="2FA?")
+    )
+    assert asked == [("2FA?", 5)] and out == {"results": [{"url": "u"}]}
 
 
-def test_kb_lookup_unknown_topic_says_so():
-    out = kb_lookup(KbLookupArgs(topic="quantum printers"))
-    assert out["articles"] == [] and "no article" in out["note"]
-
-
-def test_kb_lookup_short_topic_does_not_match_inside_keywords():
-    # "lo" sits inside "login" but is not a keyword: no false hit
-    assert kb_lookup(KbLookupArgs(topic="lo"))["articles"] == []
+def test_kb_lookup_without_postgres_is_an_error_for_the_model():
+    assert "unavailable" in kb_lookup(None, KbLookupArgs(question="2FA?"))["error"]

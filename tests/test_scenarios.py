@@ -63,7 +63,7 @@ def test_05_tool_that_always_fails_trips_the_breaker(seeded, settings, monkeypat
 def test_06_slow_tool_times_out_and_model_hears_it(seeded, settings, monkeypatch):
     swap_tool(monkeypatch, "kb_lookup", lambda _c, _a: time.sleep(0.3))
     fast = settings.model_copy(update={"tool_timeout_s": 0.05})
-    client = FakeClient([turn(call("kb_lookup", {"topic": "vpn"})), answer("KB is slow")])
+    client = FakeClient([turn(call("kb_lookup", {"question": "vpn"})), answer("KB is slow")])
     assert run_agent("vpn help", seeded, client, fast) == "KB is slow"
     assert "timed out" in json.loads(last_outputs(client, 1)[0]["output"])["error"]
 
@@ -84,7 +84,7 @@ def test_08_ambiguous_request_asks_instead_of_guessing(seeded, settings):
 
 def test_09_same_call_on_repeat_stops_early(seeded, settings):
     roomy = settings.model_copy(update={"max_steps": 8})
-    spellings = ['{"topic":"vpn"}', '{"topic": "vpn"}', '{ "topic" : "vpn" }'] * 3
+    spellings = ['{"question":"vpn"}', '{"question": "vpn"}', '{ "question" : "vpn" }'] * 3
     client = FakeClient([turn(call("kb_lookup", s)) for s in spellings])
     out = run_agent("vpn?", seeded, client, roomy)
     assert out.startswith("Stopped: kb_lookup repeated")

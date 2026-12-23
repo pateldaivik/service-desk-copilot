@@ -32,9 +32,10 @@ def test_run_tool_invalid_json_and_unknown_tool(seeded):
     assert "unknown tool" in json.loads(run_tool(seeded, "delete_everything", "{}"))["error"]
 
 
-def test_run_tool_kb_lookup_needs_no_db(seeded):
-    out = json.loads(run_tool(seeded, "kb_lookup", '{"topic": "vpn"}'))
-    assert out["articles"][0]["id"] == "KB-1"
+def test_run_tool_kb_lookup_uses_the_handbook_search(seeded, fake_handbook):
+    out = json.loads(run_tool(seeded, "kb_lookup", '{"question": "vpn drops"}'))
+    assert out["results"][0]["url"] == "https://x/it/#vpn"
+    assert fake_handbook == [("vpn drops", 5)]
 
 
 def test_run_tool_exception_becomes_an_error_for_the_model(seeded, monkeypatch):

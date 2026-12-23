@@ -17,6 +17,7 @@ from service_desk_copilot.registry import run_tool, tool_schemas
 INSTRUCTIONS = """You are a support assistant for a ticket system.
 Use the tools to look things up; never invent ticket ids or details.
 When you have the answer, reply briefly and cite ticket ids like #42.
+For how-to and policy questions, call kb_lookup and cite the url of the section you used.
 If the request could mean more than one ticket or action, call ask_user instead of guessing."""
 
 

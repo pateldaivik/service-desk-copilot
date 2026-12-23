@@ -7,6 +7,7 @@ Run:   uv run python -m service_desk_copilot.vector_store   (rebuilds the chunks
 
 import logging
 import os
+from collections.abc import Callable
 
 import psycopg
 
@@ -34,6 +35,16 @@ CREATE INDEX IF NOT EXISTS chunks_embedding_hnsw ON chunks USING hnsw (embedding
 """
 
 
+# Top-k nearest chunks by cosine. <=> is pgvector's cosine *distance* (0 = same direction).
+SEARCH_SQL = """
+SELECT url, heading_path, text, 1 - (embedding <=> %(q)s::vector) AS similarity
+FROM chunks
+WHERE embedding IS NOT NULL
+ORDER BY embedding <=> %(q)s::vector
+LIMIT %(k)s
+"""
+
+
 def database_url() -> str:
     return os.environ.get("DATABASE_URL", DEFAULT_URL)
 
@@ -53,6 +64,33 @@ def replace_chunks(conn: psycopg.Connection, chunks: list[Chunk]) -> int:
                 copy.write_row((c.url, list(c.heading_path), c.text, c.token_count))
     log.info("wrote %d chunks", len(chunks))
     return len(chunks)
+
+
+def to_pgvector(v: list[float]) -> str:
+    """pgvector's text format, '[0.1,0.2,...]': lets us skip a client-side adapter."""
+    if len(v) != EMBED_DIM:
+        raise ValueError(f"expected {EMBED_DIM} dims, got {len(v)}")
+    return "[" + ",".join(map(str, v)) + "]"
+
+
+def search(conn: psycopg.Connection, query_vec: list[float], k: int = 5) -> list[dict]:
+    """The k chunks nearest the query vector, best first, as plain dicts for the model."""
+    rows = conn.execute(SEARCH_SQL, {"q": to_pgvector(query_vec), "k": k}).fetchall()
+    return [
+        {"source": " › ".join(path), "url": url, "similarity": round(sim, 3), "text": text}
+        for url, path, text, sim in rows
+    ]
+
+
+def make_handbook_search(
+    conn: psycopg.Connection, embed: Callable[[list[str]], list[list[float]]]
+) -> Callable[[str, int], list[dict]]:
+    """question -> embed it -> nearest chunks. What kb_lookup calls."""
+
+    def handbook_search(question: str, k: int) -> list[dict]:
+        return search(conn, embed([question])[0], k)
+
+    return handbook_search
 
 
 def main() -> None:

@@ -3,8 +3,13 @@
 import pytest
 
 from service_desk_copilot.chunks import Chunk
-from service_desk_copilot.embed import embed_pending, pending_cost, to_pgvector
-from service_desk_copilot.vector_store import EMBED_DIM, create_schema, replace_chunks
+from service_desk_copilot.embed import embed_pending, pending_cost
+from service_desk_copilot.vector_store import (
+    EMBED_DIM,
+    create_schema,
+    replace_chunks,
+    to_pgvector,
+)
 
 
 class FakeEmbedder:

@@ -9,12 +9,15 @@ from pydantic import BaseModel, ValidationError
 
 from service_desk_copilot import tools as T
 
+# Set once at startup (see main): question -> nearest handbook chunks. None = not connected.
+handbook_search: T.HandbookSearch | None = None
+
 # name -> (args model, function taking (conn, args))
 TOOLS: dict[str, tuple[type[BaseModel], Callable[[sqlite3.Connection, BaseModel], object]]] = {
     "search_tickets": (T.SearchTicketsArgs, T.search_tickets),
     "get_ticket": (T.GetTicketArgs, T.get_ticket),
     "create_ticket": (T.CreateTicketArgs, T.create_ticket),
-    "kb_lookup": (T.KbLookupArgs, lambda _conn, args: T.kb_lookup(args)),
+    "kb_lookup": (T.KbLookupArgs, lambda _conn, args: T.kb_lookup(handbook_search, args)),
     "ask_user": (T.AskUserArgs, lambda _conn, args: T.ask_user(args)),
 }
 

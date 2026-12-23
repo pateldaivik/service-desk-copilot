@@ -11,7 +11,7 @@ from collections.abc import Callable
 
 import psycopg
 
-from service_desk_copilot.vector_store import EMBED_DIM, database_url
+from service_desk_copilot.vector_store import database_url, to_pgvector
 
 log = logging.getLogger(__name__)
 
@@ -29,13 +29,6 @@ def openai_embedder(client, model: str = EMBED_MODEL) -> Embedder:
         return [d.embedding for d in sorted(resp.data, key=lambda d: d.index)]  # keep input order
 
     return embed
-
-
-def to_pgvector(v: list[float]) -> str:
-    """pgvector's text format, '[0.1,0.2,...]': lets us skip a client-side adapter."""
-    if len(v) != EMBED_DIM:
-        raise ValueError(f"expected {EMBED_DIM} dims, got {len(v)}")
-    return "[" + ",".join(map(str, v)) + "]"
 
 
 def pending_cost(conn: psycopg.Connection) -> tuple[int, int, float]:

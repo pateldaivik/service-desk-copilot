@@ -26,7 +26,7 @@ def test_answer_without_tools_makes_one_call(seeded, settings):
 
 def test_stops_at_max_steps(seeded, settings):
     topics = ("vpn", "refund", "login")  # different args each step, so only max_steps can stop it
-    looping = [NS(output=[call("kb_lookup", {"topic": t})]) for t in topics]
+    looping = [NS(output=[call("kb_lookup", {"question": t})]) for t in topics]
     client = FakeClient(looping)
     out = run_agent("loop forever", seeded, client, settings)
     assert out.startswith("Stopped after 3 steps") and len(client.sent) == 3

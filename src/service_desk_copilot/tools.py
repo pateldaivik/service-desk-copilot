@@ -1,6 +1,7 @@
 """The agent's tools. Each one takes a validated Pydantic args model and returns plain JSON data."""
 
 import sqlite3
+from collections.abc import Callable
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -77,32 +78,22 @@ def ask_user(args: AskUserArgs) -> dict:
     return {"asked": args.question}  # the loop ends the run and shows this to the user
 
 
-# Stub knowledge base: same interface a real one would have (later: embeddings search over docs).
-KB = [
-    {"id": "KB-1", "title": "Fix VPN disconnects", "keywords": ["vpn", "tunnel", "remote access"],
-     "steps": "Update the VPN client, switch to TCP mode, re-import the profile."},
-    {"id": "KB-2", "title": "Reset your password", "keywords": ["password", "login", "locked"],
-     "steps": "Use 'Forgot password' on the sign-in page; links expire after 15 minutes."},
-    {"id": "KB-3", "title": "Request a refund", "keywords": ["refund", "charge", "invoice"],
-     "steps": "Refunds within 30 days go to the original payment method in 5-7 days."},
-    {"id": "KB-4", "title": "Check service status", "keywords": ["outage", "down", "status"],
-     "steps": "See status page; incidents post updates every 30 minutes."},
-]  # fmt: skip
+TOP_K = 5  # handbook chunks per lookup: enough to find the answer, ~2.5k tokens at most
+
+HandbookSearch = Callable[[str, int], list[dict]]  # (question, k) -> nearest chunks, best first
 
 
 class KbLookupArgs(BaseModel):
-    """Look up help-center articles on a topic."""
+    """Search the company handbook (IT, Security, People) by meaning, for how-to and policy
+    questions. Returns the 5 closest sections with their source and url."""
 
-    topic: str = Field(min_length=2, description="Short topic, e.g. 'vpn' or 'refund'")
+    question: str = Field(
+        min_length=3,
+        description="The question in plain words, e.g. 'lost my phone, can't log in'",
+    )
 
 
-def kb_lookup(args: KbLookupArgs) -> dict:
-    topic = args.topic.lower()
-    hits = [
-        {k: a[k] for k in ("id", "title", "steps")}
-        for a in KB
-        if any(kw in topic for kw in a["keywords"])
-    ]
-    if not hits:
-        return {"articles": [], "note": f"no article for '{args.topic}'"}
-    return {"articles": hits}
+def kb_lookup(search: HandbookSearch | None, args: KbLookupArgs) -> dict:
+    if search is None:  # Postgres was down at startup: tell the model, don't crash
+        return {"error": "handbook search is unavailable (Postgres not connected)"}
+    return {"results": search(args.question, TOP_K)}

@@ -1,6 +1,7 @@
 import psycopg
 import pytest
 
+from service_desk_copilot import registry
 from service_desk_copilot.config import Settings
 from service_desk_copilot.db import connect, load_tickets
 from service_desk_copilot.vector_store import database_url
@@ -32,3 +33,19 @@ def pg():
     yield c
     c.execute("DROP SCHEMA test_chunks CASCADE")
     c.close()
+
+
+FAKE_HIT = {"source": "IT › VPN", "url": "https://x/it/#vpn", "similarity": 0.8, "text": "..."}
+
+
+@pytest.fixture(autouse=True)
+def fake_handbook(monkeypatch):
+    """kb_lookup answers from a canned hit; records the questions it was asked."""
+    asked: list[tuple[str, int]] = []
+
+    def search(question, k):
+        asked.append((question, k))
+        return [FAKE_HIT]
+
+    monkeypatch.setattr(registry, "handbook_search", search)
+    return asked
